@@ -45,6 +45,7 @@ h1{font-size:clamp(68px,7.85vw,117px);font-weight:750;line-height:1.02;letter-sp
 .quote{left:1.2%;width:21%;max-width:250px;letter-spacing:-.034em;font-size:clamp(17px,1.43vw,21px);font-weight:500;line-height:1.42;text-wrap:pretty}
 .quote svg{width:clamp(30px,2.9vw,44px);height:auto;margin-bottom:16px}
 .quote strong{font-weight:750}
+.quote p span{display:inline-block;white-space:nowrap}
 .years{right:1.2%;text-align:right;top:25%;display:flex;flex-direction:column;align-items:end}
 .appicons{display:flex;gap:10px;margin-bottom:15px}
 .appicons img{width:clamp(38px,3.3vw,49px);aspect-ratio:1}
@@ -178,7 +179,8 @@ details:first-child summary{padding-top:0}
  .stage{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin:18px auto 0;gap:17px;padding-bottom:min(82vw,395px);height:auto}
  .quote,.years{position:static;width:100%}.quote{font-size:clamp(13px,3.45vw,16px);line-height:1.33;text-wrap:initial}.quote svg{display:none}
  .years strong{font-size:clamp(25px,6.4vw,34px)}.years span{font-size:14px}.appicons{margin-bottom:5px}.appicons img{width:26px}
- .portrait{height:min(79vw,380px);max-width:none;left:52%}.sun{height:min(56vw,266px);width:103%;max-width:500px}
+ .portrait{height:min(79vw,380px);max-width:none;left:52%}
+ .sun{height:calc(min(56vw,266px) + 34px);bottom:-34px;width:103%;max-width:500px;pointer-events:none}
  .flourish{top:auto;bottom:min(61vw,292px);left:6%;width:10%}.swirl{right:3%;bottom:min(50vw,240px);width:16%}
  .actions{bottom:18px;padding:4px;font-size:14px}.cta,.cv{height:43px;padding-inline:15px}
  .cv svg,.actions svg{width:17px}
@@ -369,6 +371,7 @@ details:first-child summary{padding-top:0}
 .devices:focus-visible{outline-offset:-7px;border-radius:inherit}
 .scenery:before{content:"";position:absolute;width:125%;height:66%;top:20%;left:2%;background:var(--shade);transform:rotate(-32deg);border-radius:450px;z-index:-1}
 .showcase.receita .scenery,.receita .demo-panel{background-color:#ffe6ca;background-image:linear-gradient(90deg,#eb58261a 50%,transparent 50%),linear-gradient(#eb58261a 50%,transparent 50%);background-size:44px 44px}
+.receita .devices{cursor:pointer}
 .receita .scenery:before{width:87%;aspect-ratio:1;height:auto;background:#ed703b;top:10%;left:7%;border-radius:50%;box-shadow:inset 0 0 0 13px #ea6630,inset 0 0 0 16px #ffbc91}
 .device{position:absolute;width:39%;top:9%;left:13%;transform:rotate(-9deg);border-radius:14% / 6%;box-shadow:0 16px 26px #210c063a,0 1px 0 2px #534d4a;overflow:hidden;background:#191719;padding:1%;transition:transform .32s}
 .device img{width:100%;border-radius:12% / 5%}
@@ -519,3 +522,8 @@ html:has(.viewer[open]){overflow:hidden}
 }
 
 
+
+.film-viewer .close-view{z-index:2;top:12px;right:14px;background:#231d1be8;color:white;border-radius:50%}
+
+.zoom-label.play-label{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}
+.zoom-label.play-label svg{width:22px;height:22px}

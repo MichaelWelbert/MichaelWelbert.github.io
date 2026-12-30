@@ -82,14 +82,15 @@ function active(id) {
 // Cada estudo apresenta uma decisão do projeto que o visitante pode experimentar.
 const stories = {
   receita: {
-    intro:'Se a receita pede 8 onças de farinha e a balança marca gramas, uma conversão resolve. Criei o app para fazer isso com a receita inteira, incluindo a tradução do modo de preparo.',
+    intro:'Quando uma receita pede 8 onças de farinha e a balança mede em gramas, é preciso converter a medida. Criei o Receita na Medida para automatizar essa tarefa em todos os ingredientes e traduzir o modo de preparo.',
     action:'Explorar o aplicativo', heading:'Um ingrediente ou a receita inteira?',
     demo:'No app, você toca na quantidade, no ingrediente ou na unidade de destino para mudar a conversão. Aqui, dá para ampliar esse detalhe da tela ou explorar os outros caminhos.',
     screenLabels:['Início','Converter medida','Adaptar receita','Configuração da cozinha'],
-    techTitle:'O que conferir na resposta da IA',
-    tech:'Usei o Gemini para ler o texto, identificar os ingredientes e traduzir as instruções. Uma função no Firebase recebe a receita e faz a chamada ao modelo. Com isso, a chave da API fica no servidor.',
-    note:'Uma tradução pode soar natural mesmo quando falta a quantidade de um ingrediente. Por isso, antes de exibir a receita, o app em Kotlin verifica se a resposta segue o formato esperado. Para rodar o código do GitHub, é preciso configurar o Firebase.',
-    delivery:'Um dos desafios antes de lançar o app é conferir as conversões de frações e medidas regionais em receitas reais. A previsão é chegar à Google Play em vários países. Ainda não há uma data confirmada.'
+    techTitle:'Como integrei o Gemini ao aplicativo',
+    tech:'Usei o Gemini para interpretar ingredientes, quantidades e unidades de medida. Na adaptação de receitas completas, ele também organiza e traduz o modo de preparo.',
+    note:'Para orientar as respostas, criei um <strong>System Prompt</strong> com regras para preservar as informações da receita e evitar que o modelo invente ingredientes ou etapas. Também defini um <strong>JSON Schema</strong> para padronizar a estrutura das respostas.',
+    extra:['As conversões diretas são calculadas por um motor de regras no backend. Uma função no Firebase faz a comunicação com o Gemini e mantém a chave da API no servidor.','Antes de exibir o resultado, o aplicativo valida a estrutura da resposta em Kotlin.'],
+    delivery:'Antes do lançamento, quero validar as conversões de frações e medidas regionais em receitas reais. A ideia é disponibilizar o Receita na Medida na Google Play em diferentes países. A data de lançamento ainda será definida.'
   },
   gravando: {
     intro:'Para quem grava sozinho, errar uma frase costuma significar procurar o trecho na edição. No Gravando, dá para repetir só essa cena por voz e guardar a melhor tomada.',
@@ -163,7 +164,6 @@ function showProject(p,next){
  const shot=i=>`<img src="assets/${p.screens[i]}.png" alt="${p.captions[i]}">`;
  const copy=!!p.repo;
  const walkthrough=story.screenLabels;
- const firstScreen=1;
  const email=document.querySelector('a[href^="mailto:"]').href;
  detail.innerHTML=`<article class="wrap showcase ${p.theme}">
  <a class="back" href="#projetos">← &nbsp; Todos os projetos</a>
@@ -176,25 +176,20 @@ function showProject(p,next){
    ${p.repo?`<a href="${p.repo}" class="source" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a>`:''}</div>
   </div>
   <div class="scenery">
-   <button type="button" class="devices" aria-label="Ampliar as telas de ${p.name}">
+   <button type="button" class="devices" aria-label="${walkthrough?'Assistir à apresentação de '+p.name:'Ampliar as telas de '+p.name}">
     ${[0,1].map(i=>`<span class="device">${shot(i)}</span>`).join('')}
-    <span class="zoom-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>Ver telas</span>
+    <span class="zoom-label${walkthrough?' play-label':''}" aria-hidden="true">${walkthrough?'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M6 4v16l13-8Z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>Ver telas'}</span>
    </button>
   </div>
  </section>
- <section class="demo-section" tabindex="-1">
-  ${walkthrough?`<div class="narrative flow-copy"><small>Capturas do aplicativo</small><h2>${story.heading}</h2><p>${story.demo}</p>
-   <div class="flow-steps" role="group" aria-label="Escolher uma tela">${walkthrough.map((label,i)=>`<button type="button" data-screen="${i}" aria-pressed="${i===firstScreen}">${label}</button>`).join('')}</div>
-   <button type="button" class="play-flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>Ver a gravação original · 24 s</button>
-   <aside class="measure-example"><h3>Por que a região importa?</h3><p>Por exemplo, duas colheres de sopa de óleo somam 30 ml no perfil brasileiro e 40 ml no australiano. O perfil da cozinha ajuda o aplicativo a saber quais medidas usar na adaptação.</p></aside>
-  </div>
-  <figure class="recipe-flow">${p.screens.map((_,i)=>`<div ${i!==firstScreen?'hidden':''} class="recipe-shot${i===1?' recipe-shot-detail':''}"><button type="button" data-zoom="${i}" aria-label="Ver a tela completa de ${walkthrough[i]}">${shot(i)}</button></div>`).join('')}<figcaption aria-live="polite"></figcaption></figure>`:
-  `<div class="narrative"><small>Demonstração interativa</small><h2>${story.heading}</h2><p>${story.demo}</p><p class="annotation">Simulação local com dados de exemplo.</p></div>
-  <div class="demo-panel">${demoTemplates[p.theme]}</div>`}
+ ${walkthrough?'':` <section class="demo-section" tabindex="-1">
+  <div class="narrative"><small>Demonstração interativa</small><h2>${story.heading}</h2><p>${story.demo}</p><p class="annotation">Simulação local com dados de exemplo.</p></div>
+  <div class="demo-panel">${demoTemplates[p.theme]}</div>
  </section>
+`}
  <section class="making">
-  <div class="narrative"><small>${mobile?'Uso do aplicativo':'Mecânica do jogo'}</small><h2>${mobile?'Como funciona':'Como jogar'}</h2><p>${p.path}</p><div class="chips">${p.tools.map(t=>'<span>'+t+'</span>').join('')}</div></div>
-  <div class="narrative"><small>Desenvolvimento</small><h2>${story.techTitle||p.techTitle}</h2><p>${story.tech||p.tech}</p><p>${story.note||p.note}</p></div>
+  <div class="narrative"><small>${mobile?'Uso do aplicativo':'Mecânica do jogo'}</small><h2>${mobile?'Como funciona':'Como jogar'}</h2>${p.theme==='receita'?'<p>O <strong>Conversor de medidas</strong> permite transformar quantidades de um ingrediente entre diferentes unidades. Se uma receita pede uma xícara e meia de farinha de trigo, por exemplo, você pode converter essa medida para gramas e pesar a farinha em qualquer recipiente. O cálculo considera o ingrediente e o padrão de medidas da região.</p><p>Já o <strong>Adaptar receita</strong> aplica essa lógica à receita inteira. Basta colar o texto e selecionar o perfil de medidas desejado. O aplicativo adapta as quantidades e traduz o modo de preparo, permitindo que alguém no Brasil prepare uma receita estrangeira usando medidas familiares. O mesmo princípio vale para outras regiões.</p>':'<p>'+p.path+'</p>'}<div class="chips">${p.tools.map(t=>'<span>'+t+'</span>').join('')}</div></div>
+  <div class="narrative"><small>Desenvolvimento</small><h2>${story.techTitle||p.techTitle}</h2><p>${story.tech||p.tech}</p><p>${story.note||p.note}</p>${(story.extra||[]).map(paragraph=>`<p>${paragraph}</p>`).join('')}</div>
  </section>
  <section class="release"><div><small>${p.status}</small><h2>Disponibilidade</h2><p>${story.delivery}</p></div>
  <a class="try-demo" href="${copy?p.repo:email+'?subject='+encodeURIComponent(p.name)}" ${copy?'target="_blank" rel="noopener noreferrer"':''}>${copy?'Ver código no GitHub':'Falar sobre o projeto'} ${arrow}</a></section>
@@ -205,9 +200,6 @@ function showProject(p,next){
  </dialog>
  ${walkthrough?`<dialog class="viewer film-viewer" aria-label="Demonstração do Receita na Medida no Android">
   <button type="button" class="close-view" aria-label="Fechar vídeo">×</button>
-  <div class="film-picks"><button type="button" aria-pressed="true">Apresentação · 28 s</button><button type="button" aria-pressed="false">Tela do app · 24 s</button></div>
-  <h3>De 4 oz para gramas</h3>
-  <p>Na tela inicial, escolho Converter medida e altero a quantidade de farinha de trigo para 4 oz. Ao tocar em Converter, o app mostra 113,4 g.</p>
  </dialog>`:''}
  </article>`;
  const demo=detail.querySelector('.demo-section');
@@ -228,45 +220,20 @@ function showProject(p,next){
    flip();
    viewer.showModal();
  }
- detail.querySelector('.devices').onclick=()=>openScreen(0);
+ if(!walkthrough)detail.querySelector('.devices').onclick=()=>openScreen(0);
  if(walkthrough){
-   const steps=[...demo.querySelectorAll('[data-screen]')];
-   const shots=[...demo.querySelectorAll('.recipe-shot')];
-   const caption=demo.querySelector('figcaption');
-   function selectScreen(i){
-    steps.forEach((button,index)=>button.setAttribute('aria-pressed',String(i===index)));
-    shots.forEach((shot,index)=>shot.hidden=i!==index);
-    caption.textContent=p.captions[i];
-   }
-   steps.forEach((button,i)=>button.onclick=()=>selectScreen(i));
-   shots.forEach((shot,i)=>shot.querySelector('button').onclick=()=>openScreen(i));
-   selectScreen(firstScreen);
    const film=detail.querySelector('.film-viewer');
-   film.querySelector('p').id='descricao-filme';
-   film.querySelector('h3').before(document.getElementById('recipe-film').content.cloneNode(true));
-   const videos=[...film.querySelectorAll('video')];
-   const options=[...film.querySelectorAll('.film-picks button')];
-   for(const video of videos)video.setAttribute('aria-describedby','descricao-filme');
-   function selectVideo(i){
-     videos.forEach((video,k)=>{
-       if(k!==i)video.pause();
-       video.hidden=k!==i;
-       options[k].setAttribute('aria-pressed',String(k===i));
-     });
-     film.classList.toggle('original-film',i===1);
-     const current=videos[i];
-     if(current.ended)current.currentTime=0;
-     current.play().catch(()=>current.focus());
-   }
+   film.querySelector('.close-view').after(document.getElementById('recipe-film').content.cloneNode(true));
+   const video=film.querySelector('video');
    function playPresentation(){
      film.showModal();
-     selectVideo(0);
+     if(video.ended)video.currentTime=0;
+     video.play().catch(()=>video.focus());
    }
-   options.forEach((option,i)=>option.onclick=()=>selectVideo(i));
-   detail.querySelector('.play-flow').onclick=()=>{film.showModal();selectVideo(1)};
+   detail.querySelector('.devices').onclick=playPresentation;
    detail.querySelector('button.try-demo').onclick=playPresentation;
    film.querySelector('.close-view').onclick=()=>film.close();
-   film.addEventListener('close',()=>videos.forEach(video=>video.pause()));
+   film.addEventListener('close',()=>video.pause());
    film.onclick=e=>{if(e.target===film)film.close()};
  }
  viewer.querySelector('.close-view').onclick=()=>viewer.close();
