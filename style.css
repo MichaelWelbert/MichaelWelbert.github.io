@@ -180,7 +180,7 @@ details:first-child summary{padding-top:0}
  .quote,.years{position:static;width:100%}.quote{font-size:clamp(13px,3.45vw,16px);line-height:1.33;text-wrap:initial}.quote svg{display:none}
  .years strong{font-size:clamp(25px,6.4vw,34px)}.years span{font-size:14px}.appicons{margin-bottom:5px}.appicons img{width:26px}
  .portrait{height:min(79vw,380px);max-width:none;left:52%}
- .sun{height:calc(min(56vw,266px) + 34px);bottom:-34px;width:103%;max-width:500px;pointer-events:none}
+ .sun{width:110%;max-width:500px;height:auto;aspect-ratio:1 / 1;bottom:0;border-radius:50%;transform:translate(-50%,calc(50% + 20px));pointer-events:none}
  .flourish{top:auto;bottom:min(61vw,292px);left:6%;width:10%}.swirl{right:3%;bottom:min(50vw,240px);width:16%}
  .actions{bottom:18px;padding:4px;font-size:14px}.cta,.cv{height:43px;padding-inline:15px}
  .cv svg,.actions svg{width:17px}
